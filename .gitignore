@@ -1,0 +1,21 @@
+# Yalnızca aşağıda izin verilenler depoya girer.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/android/
+!/TvPanel/
+!/docs/
+
+/android/.gradle/
+/android/.kotlin/
+/android/app/build/
+/android/build/
+/android/local.properties
+
+/TvPanel/*
+!/TvPanel/TvPanel.bat
+
+*.apk
+*.jks
+*.keystore
