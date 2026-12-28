@@ -1,5 +1,7 @@
 package com.tvpanel.remote
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.content.SharedPreferences
 import java.io.DataInputStream
 import java.util.concurrent.CountDownLatch
@@ -25,17 +27,17 @@ class RemoteClient(private val prefs: SharedPreferences) {
     fun connect(ip: String): String {
         close()
         this.ip = ip
-        val expected = Paired.get(prefs, ip) ?: error("Bu TV ile eşleştirme yapılmamış.")
+        val expected = Paired.get(prefs, ip) ?: error(str(R.string.not_paired))
         val open = ClientCert.connect(ip, PORT)
         try {
             val actual = Paired.fingerprint(open.session.peerCertificates[0].encoded)
-            check(actual == expected) { "TV kimliği değişmiş, yeniden eşleştirin." }
+            check(actual == expected) { str(R.string.identity_changed) }
             open.soTimeout = IDLE_TIMEOUT_MS
             socket = open
             val ready = CountDownLatch(1)
             var name = ""
             thread(isDaemon = true) { read(open, ready) { name = it } }
-            check(ready.await(8, TimeUnit.SECONDS) && socket === open) { "TV yanıt vermedi, gerekirse yeniden eşleştirin." }
+            check(ready.await(8, TimeUnit.SECONDS) && socket === open) { str(R.string.tv_no_reply) }
             return name.ifBlank { "Android TV" }
         } catch (e: Exception) {
             close()
@@ -58,9 +60,9 @@ class RemoteClient(private val prefs: SharedPreferences) {
     fun status(): String {
         ensure()
         val state = when (power) {
-            true -> "Açık"
-            false -> "Uykuda"
-            null -> "Durum bilinmiyor"
+            true -> str(R.string.tv_on)
+            false -> str(R.string.tv_asleep)
+            null -> str(R.string.status_unknown)
         }
         return if (volume.isEmpty()) state else "$state  •  $volume"
     }
@@ -82,10 +84,10 @@ class RemoteClient(private val prefs: SharedPreferences) {
     private fun send(message: Proto) {
         ensure()
         try {
-            write(socket ?: error("Bağlantı koptu."), message)
+            write(socket ?: error(str(R.string.connection_lost)), message)
         } catch (e: java.io.IOException) {
             connect(ip)
-            write(socket ?: error("Bağlantı koptu."), message)
+            write(socket ?: error(str(R.string.connection_lost)), message)
         }
     }
 
@@ -122,7 +124,7 @@ class RemoteClient(private val prefs: SharedPreferences) {
                     onStatus()
                 }
                 message.message(50)?.let {
-                    volume = if (it.int(8) != 0) "Sessiz" else "Ses ${it.int(7)}/${it.int(6)}"
+                    volume = if (it.int(8) != 0) str(R.string.muted) else str(R.string.volume_level, it.int(7), it.int(6))
                     onStatus()
                 }
             }

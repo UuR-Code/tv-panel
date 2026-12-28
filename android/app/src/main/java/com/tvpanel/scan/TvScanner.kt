@@ -1,5 +1,7 @@
 package com.tvpanel.scan
 
+import com.tvpanel.str
+import com.tvpanel.R
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.Inet4Address
@@ -28,7 +30,7 @@ object TvScanner {
         try {
             val jobs = hosts.map { ip ->
                 Callable {
-                    if (isOpen(ip, ADB_PORT) || isOpen(ip, REMOTE_PORT)) TvDevice(ip, castName(ip) ?: "Android cihaz") else null
+                    if (isOpen(ip, ADB_PORT) || isOpen(ip, REMOTE_PORT)) TvDevice(ip, castName(ip) ?: str(R.string.android_device)) else null
                 }
             }
             return pool.invokeAll(jobs).mapNotNull { it.get() }

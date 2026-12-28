@@ -1,5 +1,7 @@
 package com.tvpanel.data
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.content.ContentValues
 import android.content.Context
 import android.os.Build
@@ -24,9 +26,9 @@ object Gallery {
         }
         val resolver = context.contentResolver
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-            ?: throw IllegalStateException("Galeriye kaydedilemedi.")
-        val output = resolver.openOutputStream(uri) ?: throw IllegalStateException("Galeriye kaydedilemedi.")
+            ?: throw IllegalStateException(str(R.string.gallery_failed))
+        val output = resolver.openOutputStream(uri) ?: throw IllegalStateException(str(R.string.gallery_failed))
         output.use { out -> image.inputStream().use { it.copyTo(out) } }
-        return "Galeri > TvPanel"
+        return str(R.string.gallery_place)
     }
 }

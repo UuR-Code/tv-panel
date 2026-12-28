@@ -1,5 +1,7 @@
 package com.tvpanel.ui
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -17,7 +19,7 @@ class TouchPad(context: Context, private val onKey: (Int) -> Unit) : TextView(co
     private var startY = 0f
 
     init {
-        text = "Kaydır: yön  •  Dokun: OK"
+        text = str(R.string.touchpad_hint)
         gravity = Gravity.CENTER
         setTextColor(Color.LTGRAY)
         isClickable = true

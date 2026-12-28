@@ -1,5 +1,7 @@
 package com.tvpanel.ui
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -21,8 +23,8 @@ class AppsScreen(private val host: MainActivity) : ScrollView(host) {
         addView(LinearLayout(host).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 8, 24, 48)
-            addView(Button(host).apply { text = "Yenile"; isAllCaps = false; setOnClickListener { load() } })
-            addView(TextView(host).apply { text = "Basılı tut: favorilere ekle / çıkar" })
+            addView(Button(host).apply { text = str(R.string.refresh); isAllCaps = false; setOnClickListener { load() } })
+            addView(TextView(host).apply { text = str(R.string.favorite_hint) })
             addView(status)
             addView(list)
         })
@@ -37,11 +39,11 @@ class AppsScreen(private val host: MainActivity) : ScrollView(host) {
         (if (favorites.contains(app.pkg)) "★ " else "") + "${app.label}\n${app.pkg}"
 
     private fun load() {
-        status.text = "Yükleniyor..."
+        status.text = str(R.string.loading)
         list.removeAllViews()
         host.runTask({ host.adb.ip to apps.list() }, { (ip, found) ->
             loadedIp = ip
-            status.text = "${found.size} uygulama"
+            status.text = str(R.string.app_count, found.size)
             list.removeAllViews()
             found.forEach { app ->
                 list.addView(Button(context).apply {
@@ -51,11 +53,11 @@ class AppsScreen(private val host: MainActivity) : ScrollView(host) {
                     setOnLongClickListener {
                         val added = favorites.toggle(app)
                         text = title(app)
-                        host.toast(if (added) "Favorilere eklendi." else "Favorilerden çıkarıldı.")
+                        host.toast(if (added) str(R.string.favorite_added) else str(R.string.favorite_removed))
                         true
                     }
                 })
             }
-        }, { status.text = "Hata: $it" })
+        }, { status.text = str(R.string.error, it) })
     }
 }

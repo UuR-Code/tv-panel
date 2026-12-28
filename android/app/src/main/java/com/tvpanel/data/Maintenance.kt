@@ -1,5 +1,7 @@
 package com.tvpanel.data
 
+import com.tvpanel.str
+import com.tvpanel.R
 import com.tvpanel.adb.AdbClient
 import java.io.File
 
@@ -12,13 +14,13 @@ class Maintenance(private val adb: AdbClient) {
         } finally {
             adb.shell("rm -f $REMOTE_SHOT")
         }
-        check(target.length() > 0) { "Ekran görüntüsü alınamadı." }
+        check(target.length() > 0) { str(R.string.screenshot_failed) }
     }
 
     fun freeSpace(): String {
         val fields = adb.shell("df -h /data").lines().last().trim().split(Regex("\\s+"))
-        check(fields.size >= 4) { "Boş alan okunamadı." }
-        return "Toplam ${fields[1]}, kullanılan ${fields[2]}, boş ${fields[3]}"
+        check(fields.size >= 4) { str(R.string.space_failed) }
+        return str(R.string.space_summary, fields[1], fields[2], fields[3])
     }
 
     /** Uygulama önbelleklerini siler; hesap ve ayarlara dokunmaz. */

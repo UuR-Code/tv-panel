@@ -1,5 +1,7 @@
 package com.tvpanel.data
 
+import com.tvpanel.str
+import com.tvpanel.R
 import com.tvpanel.adb.AdbClient
 
 data class TvApp(val pkg: String, val label: String)
@@ -17,12 +19,13 @@ class Apps(private val adb: AdbClient) {
         .sortedBy { it.label.lowercase() }
 
     fun launch(pkg: String) {
-        require(SAFE_NAME.matches(pkg)) { "Geçersiz paket adı." }
+        require(SAFE_NAME.matches(pkg)) { str(R.string.invalid_package) }
         val output = adb.shell("monkey -p $pkg ${CATEGORIES.joinToString(" ") { "-c $it" }} 1")
-        check(!output.contains("No activities found")) { "Uygulama açılamadı." }
+        check(!output.contains("No activities found")) { str(R.string.app_open_failed) }
     }
 
     private fun label(pkg: String) = KNOWN[pkg]
+        ?: str(R.string.app_settings).takeIf { pkg == "com.android.tv.settings" }
         ?: pkg.split(".").filterNot { it in GENERIC }.lastOrNull()?.replaceFirstChar { it.uppercase() }
         ?: pkg
 
@@ -34,7 +37,6 @@ class Apps(private val adb: AdbClient) {
             "com.google.android.youtube.tv" to "YouTube",
             "com.netflix.ninja" to "Netflix",
             "com.android.vending" to "Play Store",
-            "com.android.tv.settings" to "Ayarlar",
             "com.sony.dtv.tvx" to "TV",
             "com.spotify.tv.android" to "Spotify",
             "com.amazon.amazonvideo.livingroom" to "Prime Video",

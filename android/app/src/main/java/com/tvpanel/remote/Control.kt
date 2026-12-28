@@ -1,5 +1,7 @@
 package com.tvpanel.remote
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.content.SharedPreferences
 import com.tvpanel.adb.AdbClient
 import com.tvpanel.data.LinkSender
@@ -42,7 +44,7 @@ class Control(private val adb: AdbClient, prefs: SharedPreferences) {
     fun text(value: String) {
         if (paired) return remote.text(value)
         require(value.all { it.code in 32..126 && it != '\'' }) {
-            "ADB ile yalnızca Türkçe harf ve tek tırnak içermeyen metin gönderilebilir."
+            str(R.string.adb_text_limit)
         }
         adb.shell("input text '${value.replace(" ", "%s")}'")
     }

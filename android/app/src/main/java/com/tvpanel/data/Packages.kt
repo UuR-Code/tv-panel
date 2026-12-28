@@ -1,5 +1,7 @@
 package com.tvpanel.data
 
+import com.tvpanel.str
+import com.tvpanel.R
 import com.tvpanel.adb.AdbClient
 
 data class Pkg(val name: String, val disabled: Boolean)
@@ -20,7 +22,7 @@ class Packages(private val adb: AdbClient, private val journal: Journal) {
     /** LtvLauncher ana ekran olabiliyorsa, kapatılması gereken diğer ana ekranları döner. */
     fun homeCandidates(): List<String> {
         val homes = homePackages()
-        check(LTV in homes) { "LtvLauncher TV'de kurulu değil. Önce APK'sını kurun." }
+        check(LTV in homes) { str(R.string.ltv_missing) }
         val skip = setOf(LTV, "com.android.tv.settings", "android")
         val output = adb.shell("cmd package resolve-activity -a android.intent.action.MAIN -c android.intent.category.HOME")
         val current = Regex("packageName=(\\S+)").find(output)?.groupValues?.get(1)
@@ -28,7 +30,7 @@ class Packages(private val adb: AdbClient, private val journal: Journal) {
     }
 
     fun disableHome(name: String): Boolean {
-        check(LTV in homePackages() && name != LTV) { "LtvLauncher hazır değil, işlem yapılmadı." }
+        check(LTV in homePackages() && name != LTV) { str(R.string.ltv_not_ready) }
         val done = SAFE_NAME.matches(name) && apply(name, true)
         if (done) {
             journal.add(Entry(System.currentTimeMillis(), adb.ip, true, name))
@@ -46,7 +48,7 @@ class Packages(private val adb: AdbClient, private val journal: Journal) {
     /** Başarılı olan paket sayısını döner. */
     fun setDisabled(packages: List<String>, disable: Boolean): Int {
         val homes = if (disable) homePackages() else emptySet()
-        check(!disable || homes.isNotEmpty()) { "Ana ekran paketi belirlenemedi, güvenlik için kapatma yapılmadı." }
+        check(!disable || homes.isNotEmpty()) { str(R.string.home_unknown) }
         val batch = System.currentTimeMillis()
         val ip = adb.ip
         return packages.count { name ->

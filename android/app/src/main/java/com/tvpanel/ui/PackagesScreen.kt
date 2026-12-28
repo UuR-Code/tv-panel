@@ -1,5 +1,7 @@
 package com.tvpanel.ui
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
@@ -25,21 +27,21 @@ class PackagesScreen(private val host: MainActivity) : LinearLayout(host) {
     private val checked = mutableSetOf<String>()
     private val buttons = mutableListOf<Button>()
 
-    private val status = TextView(host).apply { text = "Önce bağlanın, sonra listeleyin." }
-    private val filter = EditText(host).apply { hint = "Paket ara"; isSingleLine = true }
-    private val onlyDisabled = CheckBox(host).apply { text = "Yalnızca kapalılar" }
+    private val status = TextView(host).apply { text = str(R.string.packages_intro) }
+    private val filter = EditText(host).apply { hint = str(R.string.search_package); isSingleLine = true }
+    private val onlyDisabled = CheckBox(host).apply { text = str(R.string.only_disabled) }
     private val list = ListView(host).apply { choiceMode = ListView.CHOICE_MODE_MULTIPLE }
 
     init {
         orientation = VERTICAL
         setPadding(24, 8, 24, 8)
-        addView(row(button("Listele") { load() }, button("Son işlemi geri al") { undo() }))
-        addView(button(Presets.SONY_TITLE) { applyPreset() })
+        addView(row(button(str(R.string.list)) { load() }, button(str(R.string.undo_last)) { undo() }))
+        addView(button(str(R.string.preset_sony)) { applyPreset() })
         addView(filter)
         addView(onlyDisabled)
         addView(status)
         addView(list, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-        addView(row(button("Seçilenleri kapat") { change(true) }, button("Seçilenleri aç") { change(false) }))
+        addView(row(button(str(R.string.disable_selected)) { change(true) }, button(str(R.string.enable_selected)) { change(false) }))
 
         onlyDisabled.setOnCheckedChangeListener { _, _ -> refresh() }
         filter.addTextChangedListener(object : TextWatcher {
@@ -58,14 +60,14 @@ class PackagesScreen(private val host: MainActivity) : LinearLayout(host) {
         all = found
         checked.clear()
         refresh()
-        val summary = "${found.size} paket, ${found.count { it.disabled }} kapalı"
+        val summary = str(R.string.package_summary, found.size, found.count { it.disabled })
         status.text = if (message == null) summary else "$message $summary"
     }
 
     private fun refresh() {
         val query = filter.text.toString().trim()
         shown = all.filter { it.name.contains(query, true) && (!onlyDisabled.isChecked || it.disabled) }
-        val labels = shown.map { if (it.disabled) "[kapalı] ${it.name}" else it.name }
+        val labels = shown.map { if (it.disabled) str(R.string.disabled_item, it.name) else it.name }
         list.adapter = ArrayAdapter(context, android.R.layout.simple_list_item_multiple_choice, labels)
         shown.forEachIndexed { index, pkg -> list.setItemChecked(index, pkg.name in checked) }
     }
@@ -73,31 +75,30 @@ class PackagesScreen(private val host: MainActivity) : LinearLayout(host) {
     private fun change(disable: Boolean) {
         if (!isCurrent()) return
         val names = all.filter { it.name in checked && it.disabled != disable }.map { it.name }
-        if (names.isEmpty()) return host.toast("Uygun seçili paket yok.")
+        if (names.isEmpty()) return host.toast(str(R.string.nothing_selected))
         confirmChange(names, disable)
     }
 
     private fun applyPreset() {
         if (!isCurrent()) return
         val names = all.filter { !it.disabled && it.name in Presets.SONY }.map { it.name }
-        if (names.isEmpty()) return host.toast("Bu TV'de kapatılacak paket kalmadı.")
+        if (names.isEmpty()) return host.toast(str(R.string.preset_done))
         confirmChange(names, true)
     }
 
     private fun confirmChange(names: List<String>, disable: Boolean) {
-        val verb = if (disable) "kapatılacak" else "açılacak"
-        confirm("${names.size} paket $verb (silinmez, geri alınabilir):\n\n${names.joinToString("\n")}") {
-            run({ packages.setDisabled(names, disable) }) { done -> load("$done/${names.size} paket $verb olarak işlendi.") }
+        confirm(str(if (disable) R.string.confirm_disable else R.string.confirm_enable, names.size, names.joinToString("\n"))) {
+            run({ packages.setDisabled(names, disable) }) { done -> load(str(if (disable) R.string.done_disable else R.string.done_enable, done, names.size)) }
         }
     }
 
     private fun undo() {
         if (!isCurrent()) return
         run({ packages.lastBatch() }) { entries ->
-            if (entries.isEmpty()) return@run host.toast("Geri alınacak işlem yok.")
-            val lines = entries.joinToString("\n") { (if (it.disabled) "aç: " else "kapat: ") + it.pkg }
-            confirm("Son işlem geri alınacak:\n\n$lines") {
-                run({ packages.undoLast() }) { done -> load("$done paket geri alındı.") }
+            if (entries.isEmpty()) return@run host.toast(str(R.string.nothing_to_undo))
+            val lines = entries.joinToString("\n") { str(if (it.disabled) R.string.undo_enable else R.string.undo_disable, it.pkg) }
+            confirm(str(R.string.confirm_undo, lines)) {
+                run({ packages.undoLast() }) { done -> load(str(R.string.undone, done)) }
             }
         }
     }
@@ -105,22 +106,22 @@ class PackagesScreen(private val host: MainActivity) : LinearLayout(host) {
     /** Liste, şu an bağlı TV'ye ait olmalı. */
     private fun isCurrent(): Boolean {
         val current = host.adb.isConnected && loadedIp == host.adb.ip
-        if (!current) host.toast("Önce 'Listele'ye basın.")
+        if (!current) host.toast(str(R.string.press_list))
         return current
     }
 
     private fun confirm(message: String, action: () -> Unit) {
         AlertDialog.Builder(context)
             .setMessage(message)
-            .setPositiveButton("Devam") { _, _ -> action() }
-            .setNegativeButton("Vazgeç", null)
+            .setPositiveButton(str(R.string.dialog_continue)) { _, _ -> action() }
+            .setNegativeButton(str(R.string.dialog_cancel), null)
             .show()
     }
 
     private fun <T> run(task: () -> T, onDone: (T) -> Unit) {
         setBusy(true)
-        status.text = "Çalışıyor..."
-        host.runTask(task, { setBusy(false); status.text = ""; onDone(it) }, { setBusy(false); status.text = "Hata: $it" })
+        status.text = str(R.string.working)
+        host.runTask(task, { setBusy(false); status.text = ""; onDone(it) }, { setBusy(false); status.text = str(R.string.error, it) })
     }
 
     private fun setBusy(busy: Boolean) = buttons.forEach { it.isEnabled = !busy }

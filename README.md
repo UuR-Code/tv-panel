@@ -1,10 +1,12 @@
 # TvPanel
 
-Android TV'leri yerel ağ üzerinden yönetmek için iki küçük araç: bir **Android telefon uygulaması** ve tek dosyalık bir **Windows paneli**. Arayüz Türkçedir.
+Android TV'leri yerel ağ üzerinden yönetmek için iki küçük araç: bir **Android telefon uygulaması** ve tek dosyalık bir **Windows paneli**. Android uygulaması telefonun diline göre Türkçe ya da İngilizce açılır; Windows paneli Türkçedir.
 
-*TvPanel is a remote and maintenance tool for Android TV (Android app + single-file Windows panel). The UI is in Turkish.*
+*TvPanel is a remote and maintenance tool for Android TV (Android app + single-file Windows panel). The app is in English or Turkish, following the phone language; the Windows panel is in Turkish.*
 
 **[APK'yı indir](../../releases/latest)**
+
+<img src="docs/ekranlar/kumanda.png" alt="Kumanda ekranı" width="300">
 
 ## Android uygulaması
 
@@ -19,14 +21,18 @@ Android TV'leri yerel ağ üzerinden yönetmek için iki küçük araç: bir **A
 
 - **Bağlantı:** ağda TV arama, kayıtlı TV'ler, markaya göre "ADB nasıl açılır?" rehberi
 - **Kumanda:** gruplanmış tuşlar, dokunmatik alan, sık kullanılan uygulamalar, telefonun ses tuşlarıyla TV sesi
+- **Sesli komut** (Kumanda sekmesi): "sesi aç", "kanal 24", "sonraki kanal", "YouTube aç" gibi; telefonun konuşma tanımasını kullanır, Türkçe ve İngilizce
 - **Uygulama:** TV'deki uygulamaları listeleme ve açma
 - **Paketler:** gereksiz sistem uygulamalarını kapatma ve geri açma
 - **Araçlar:** TV bilgisi, ekran görüntüsü, boş alan, önbellek temizleme, APK kurma, yeniden başlatma
 - Başka uygulamadan "Paylaş" ile TV'ye link gönderme
+- Yeni sürüm çıkınca bildirim (açılışta GitHub'daki son sürüme bakar; başka bilgi göndermez)
 
 Gereken: Android 8.0 veya üzeri telefon; TV ile aynı ağ.
 
 ### Kurulum
+
+> `v0.1` kuruluysa önce onu silin: imza anahtarı değiştiği için üzerine kurulamaz.
 
 1. [Releases](../../releases/latest) sayfasından `TvPanel.apk` dosyasını indirip telefona kurun (bilinmeyen kaynaklara izin vermeniz istenir).
 2. TV açıkken **Bağlantı → TV ara** ile TV'nizi seçin.

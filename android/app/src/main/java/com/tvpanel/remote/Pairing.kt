@@ -1,5 +1,7 @@
 package com.tvpanel.remote
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.content.SharedPreferences
 import java.io.DataInputStream
 import java.math.BigInteger
@@ -34,9 +36,9 @@ class Pairing(private val ip: String, private val prefs: SharedPreferences) {
     }
 
     fun finish(code: String) {
-        val open = socket ?: error("Eşleştirme başlatılmadı.")
+        val open = socket ?: error(str(R.string.pairing_not_started))
         try {
-            require(code.matches(Regex("[0-9A-Fa-f]{$CODE_LENGTH}"))) { "Kod 6 karakter olmalı (0-9, A-F)." }
+            require(code.matches(Regex("[0-9A-Fa-f]{$CODE_LENGTH}"))) { str(R.string.code_format) }
             val server = open.session.peerCertificates[0] as X509Certificate
             val digest = MessageDigest.getInstance("SHA-256")
             listOf(ClientCert.certificate(), server).forEach {
@@ -46,7 +48,7 @@ class Pairing(private val ip: String, private val prefs: SharedPreferences) {
             }
             digest.update(code.substring(2).chunked(2).map { it.toInt(16).toByte() }.toByteArray())
             val secret = digest.digest()
-            check(secret[0] == code.substring(0, 2).toInt(16).toByte()) { "Kod yanlış." }
+            check(secret[0] == code.substring(0, 2).toInt(16).toByte()) { str(R.string.code_wrong) }
             exchange(40, Proto().bytes(1, secret), expect = 41)
             Paired.save(prefs, ip, Paired.fingerprint(server.encoded))
         } finally {
@@ -60,10 +62,10 @@ class Pairing(private val ip: String, private val prefs: SharedPreferences) {
     }
 
     private fun exchange(field: Int, body: Proto, expect: Int) {
-        val open = socket ?: error("Eşleştirme başlatılmadı.")
+        val open = socket ?: error(str(R.string.pairing_not_started))
         Proto().int(1, VERSION).int(2, STATUS_OK).message(field, body).writeTo(open.outputStream)
         val reply = input.readFrame()
-        check(reply.int(2) == STATUS_OK && reply.has(expect)) { "TV eşleştirmeyi kabul etmedi (${reply.int(2)})." }
+        check(reply.int(2) == STATUS_OK && reply.has(expect)) { str(R.string.pairing_refused, reply.int(2)) }
     }
 
     private fun unsigned(value: BigInteger): ByteArray {

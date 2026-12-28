@@ -1,5 +1,7 @@
 package com.tvpanel.data
 
+import com.tvpanel.str
+import com.tvpanel.R
 import com.tvpanel.adb.AdbClient
 
 /** Paylaşılan metindeki bağlantıyı TV'de açar. Arka plan iş parçacığından çağrılmalı. */
@@ -8,13 +10,13 @@ class LinkSender(private val adb: AdbClient) {
         val url = url(sharedText)
         val target = if (YOUTUBE.containsMatchIn(url)) " com.google.android.youtube.tv" else ""
         val output = adb.shell("am start -a android.intent.action.VIEW -d '$url'$target")
-        check(!output.contains("Error")) { "TV'de bu bağlantıyı açacak uygulama yok." }
+        check(!output.contains("Error")) { str(R.string.link_no_app) }
     }
 
     companion object {
         /** Metindeki bağlantı; YouTube adresleri tek biçime çevrilir. */
         fun url(sharedText: String): String {
-            val found = LINK.find(sharedText)?.value ?: throw IllegalArgumentException("Paylaşılan metinde bağlantı yok.")
+            val found = LINK.find(sharedText)?.value ?: throw IllegalArgumentException(str(R.string.link_missing))
             val video = YOUTUBE.find(found)?.groupValues?.get(1)
             return if (video == null) found else "https://www.youtube.com/watch?v=$video"
         }

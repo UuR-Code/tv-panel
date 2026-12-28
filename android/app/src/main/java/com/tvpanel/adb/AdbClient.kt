@@ -1,5 +1,7 @@
 package com.tvpanel.adb
 
+import com.tvpanel.str
+import com.tvpanel.R
 import dadb.AdbKeyPair
 import dadb.Dadb
 import java.io.File
@@ -45,22 +47,22 @@ class AdbClient(private val keyDir: File) {
 
     /** Son bağlanılan TV'ye yeniden bağlanır. */
     fun reconnect() {
-        check(ip.isNotEmpty()) { "Bu işlem için ADB bağlantısı gerekli." }
+        check(ip.isNotEmpty()) { str(R.string.adb_required) }
         connect(ip)
     }
 
     private fun run(command: String): String {
-        val current = dadb ?: throw IllegalStateException("Önce TV'ye bağlanın.")
+        val current = dadb ?: throw IllegalStateException(str(R.string.connect_first))
         return current.shell(command).allOutput.trim()
     }
 
     fun install(apk: File) {
-        val current = dadb ?: throw IllegalStateException("Önce TV'ye bağlanın.")
+        val current = dadb ?: throw IllegalStateException(str(R.string.connect_first))
         current.install(apk)
     }
 
     fun pull(target: File, remotePath: String) {
-        val current = dadb ?: throw IllegalStateException("Önce TV'ye bağlanın.")
+        val current = dadb ?: throw IllegalStateException(str(R.string.connect_first))
         current.pull(target, remotePath)
     }
 

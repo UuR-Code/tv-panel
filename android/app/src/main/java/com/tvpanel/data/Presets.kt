@@ -2,8 +2,6 @@ package com.tvpanel.data
 
 /** Hazır kapatma listesi ve asla kapatılmayacak sistem paketleri. */
 object Presets {
-    const val SONY_TITLE = "Sony BRAVIA 2015 temizliği"
-
     val SONY: List<String> = listOf(
         "tv.samba.ssm", "com.qterics.da.product", "com.sony.dtv.sonyselect", "com.sony.dtv.recommendationservice",
         "com.sony.dtv.watchtvrecommendation", "com.sony.dtv.woprecommendation", "com.sony.dtv.irbrecommendation",

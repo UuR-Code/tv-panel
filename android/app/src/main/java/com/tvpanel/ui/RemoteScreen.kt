@@ -1,5 +1,7 @@
 package com.tvpanel.ui
 
+import com.tvpanel.str
+import com.tvpanel.R
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -23,38 +25,38 @@ private val GREEN = Color.rgb(60, 140, 70)
 private val YELLOW = Color.rgb(190, 160, 30)
 private val BLUE = Color.rgb(60, 110, 200)
 
-private val SECTIONS: List<Pair<String, List<List<Key?>>>> = listOf(
-    "Güç" to listOf(
-        listOf(Key("Güç", 26, RED), Key("Uyku", 223), Key("Uyandır", 224)),
-        listOf(Key("Giriş", 178), Key("TV", 170), Key("Rehber", 172)),
-        listOf(Key("Ayarlar", 176), Key("Bilgi", 165), Key("Altyazı", 175)),
+private fun sections(): List<Pair<String, List<List<Key?>>>> = listOf(
+    str(R.string.section_volume) to listOf(
+        listOf(Key(str(R.string.key_vol_up), 24), Key(str(R.string.key_power), 26, RED), Key(str(R.string.key_ch_up), 166)),
+        listOf(Key(str(R.string.key_vol_down), 25), Key(str(R.string.key_mute), 164), Key(str(R.string.key_ch_down), 167)),
     ),
-    "Yön" to listOf(
+    str(R.string.section_direction) to listOf(
         listOf(null, Key("▲", 19), null),
         listOf(Key("◀", 21), Key("OK", 23, BLUE), Key("▶", 22)),
         listOf(null, Key("▼", 20), null),
-        listOf(Key("Geri", 4), Key("Home", 3), Key("Menü", 82)),
+        listOf(Key(str(R.string.key_back), 4), Key("Home", 3), Key(str(R.string.key_menu), 82)),
     ),
-    "Ses ve kanal" to listOf(
-        listOf(Key("Ses +", 24), Key("Sessiz", 164), Key("Kanal +", 166)),
-        listOf(Key("Ses -", 25), null, Key("Kanal -", 167)),
+    str(R.string.section_media) to listOf(
+        listOf(Key(str(R.string.key_rewind), 89), Key(str(R.string.key_play), 85), Key(str(R.string.key_forward), 90)),
+        listOf(Key(str(R.string.key_previous), 88), Key(str(R.string.key_stop), 86), Key(str(R.string.key_next), 87)),
     ),
-    "Medya" to listOf(
-        listOf(Key("Geri sar", 89), Key("Oynat/Dur", 85), Key("İleri sar", 90)),
-        listOf(Key("Önceki", 88), Key("Durdur", 86), Key("Sonraki", 87)),
+    str(R.string.section_power) to listOf(
+        listOf(Key(str(R.string.key_sleep), 223), Key(str(R.string.key_wake), 224), Key(str(R.string.key_input), 178)),
+        listOf(Key("TV", 170), Key(str(R.string.key_guide), 172), Key(str(R.string.key_settings), 176)),
+        listOf(Key(str(R.string.key_info), 165), null, Key(str(R.string.key_subtitles), 175)),
     ),
-    "Rakamlar" to listOf(
+    str(R.string.section_numbers) to listOf(
         listOf(Key("1", 8), Key("2", 9), Key("3", 10)),
         listOf(Key("4", 11), Key("5", 12), Key("6", 13)),
         listOf(Key("7", 14), Key("8", 15), Key("9", 16)),
         listOf(null, Key("0", 7), null),
     ),
-    "Renkli tuşlar" to listOf(
-        listOf(Key("Kırmızı", 183, RED), Key("Yeşil", 184, GREEN), Key("Sarı", 185, YELLOW), Key("Mavi", 186, BLUE)),
+    str(R.string.section_colors) to listOf(
+        listOf(Key(str(R.string.key_red), 183, RED), Key(str(R.string.key_green), 184, GREEN), Key(str(R.string.key_yellow), 185, YELLOW), Key(str(R.string.key_blue), 186, BLUE)),
     ),
-    "Diğer" to listOf(
-        listOf(Key("Arama", 84), Key("Asistan", 219), Key("Son uyg.", 187)),
-        listOf(Key("Enter", 66), Key("Sil", 67), Key("Üst menü", 226)),
+    str(R.string.section_other) to listOf(
+        listOf(Key(str(R.string.key_search), 84), Key(str(R.string.key_assistant), 219), Key(str(R.string.key_recents), 187)),
+        listOf(Key("Enter", 66), Key(str(R.string.key_backspace), 67), Key(str(R.string.key_top_menu), 226)),
     ),
 )
 
@@ -71,6 +73,7 @@ class RemoteScreen(private val host: MainActivity) : ScrollView(host) {
         setOnClickListener { refreshStatus() }
     }
     private var statusPending = false
+    private val voice = VoiceControl(host, apps) { refreshStatus() }
     private val favoriteRows = LinearLayout(host).apply { orientation = LinearLayout.VERTICAL }
 
     init {
@@ -79,27 +82,36 @@ class RemoteScreen(private val host: MainActivity) : ScrollView(host) {
             setPadding(24, 8, 24, 48)
         }
         column.addView(statusLine)
+        column.addView(voiceRow())
         column.addView(favoriteRows)
-        SECTIONS.forEach { (title, rows) ->
+        sections().forEach { (title, rows) ->
             column.addView(TextView(host).apply { text = title; setTextColor(Color.GRAY); setPadding(8, 32, 0, 8) })
-            if (title == "Yön") column.addView(touchPad())
             rows.forEach { column.addView(row(it)) }
+            if (title == str(R.string.section_direction)) column.addView(touchPad())
         }
         column.addView(textSender())
         addView(column)
         refreshFavorites()
     }
 
+    /** Sesli komut tuşu ve örnek komutları gösteren soru işareti. */
+    private fun voiceRow() = LinearLayout(host).apply {
+        val main = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 5f)
+        addView(styled(str(R.string.voice_button), BLUE) { voice.listen() }, main.apply { setMargins(6, 6, 6, 6) })
+        val help = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        addView(styled("?", null) { voice.showHelp() }, help.apply { setMargins(6, 6, 6, 6) })
+    }
+
     fun refreshStatus() {
         if (statusPending) return
         if (host.control.ip.isEmpty()) {
-            statusLine.text = "Bağlı değil."
+            statusLine.text = str(R.string.not_connected)
             return
         }
         statusPending = true
         host.runTask({ host.control.status() }, { statusPending = false; statusLine.text = it }, {
             statusPending = false
-            statusLine.text = "TV'ye ulaşılamıyor. Yenilemek için dokun."
+            statusLine.text = str(R.string.tv_unreachable)
         })
     }
 
@@ -154,9 +166,9 @@ class RemoteScreen(private val host: MainActivity) : ScrollView(host) {
     }
 
     private fun textSender(): LinearLayout {
-        val field = EditText(host).apply { hint = "TV'ye yazılacak metin"; isSingleLine = true }
+        val field = EditText(host).apply { hint = str(R.string.text_hint); isSingleLine = true }
         val button = Button(host).apply {
-            text = "Metni gönder"
+            text = str(R.string.send_text)
             setOnClickListener {
                 val value = field.text.toString()
                 if (value.isNotEmpty()) host.runTask({ host.control.text(value) }, {}, { host.toast(it) })
